@@ -25,6 +25,9 @@ func main() {
 
 	router := gin.Default()
 
+	router.StaticFile("/", "./static/html/index.html")
+	router.Static("/static", "./static")
+
 	router.POST("/api/v1/budget-items", createBudgetItem)
 	router.GET("/api/v1/budget-items", getBudgetItems)
 	router.GET("/api/v1/budget-items/:id", getBudgetItem)
