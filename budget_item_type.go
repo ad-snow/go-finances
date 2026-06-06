@@ -35,18 +35,13 @@ func (b BudgetItemType) MarshalJSON() ([]byte, error) {
 
 func (b *BudgetItemType) UnmarshalJSON(data []byte) error {
 	var s string
-	fmt.Println("Unmarshalling string")
 	if err := json.Unmarshal(data, &s); err != nil {
-		fmt.Println("Got error")
 		return err
 	}
 
-	fmt.Printf("Converting string %s\n", s)
 	if t, err := BudgetItemTypeFromString(s); err != nil {
-		fmt.Println("Got error")
 		return err
 	} else {
-		fmt.Println("No error")
 		*b = *t
 	}
 

@@ -19,11 +19,11 @@ type BudgetItem struct {
 }
 
 type CreateBudgetItemInput struct {
-	Type        BudgetItemType `binding:"required" json:"type"`
-	Description string         `binding:"required" json:"description"`
-	AmountCents uint64         `binding:"required" json:"amount_cents"`
-	Start       *string        `json:"start"`
-	End         *string        `json:"end"`
+	Type        *BudgetItemType `binding:"required" json:"type"`
+	Description string          `binding:"required" json:"description"`
+	AmountCents *uint64         `binding:"required" json:"amount_cents"`
+	Start       *string         `json:"start"`
+	End         *string         `json:"end"`
 }
 
 type UpdateBudgetItemInput struct {
@@ -76,9 +76,9 @@ func createBudgetItem(c *gin.Context) {
 	}
 
 	budgetItem := BudgetItem{
-		Type:        input.Type,
+		Type:        *input.Type,
 		Description: input.Description,
-		AmountCents: input.AmountCents,
+		AmountCents: *input.AmountCents,
 		Start:       start,
 		End:         end,
 	}
