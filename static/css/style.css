@@ -128,7 +128,12 @@ header h1 {
     flex-shrink: 0;
 }
 
-.item-group li button:hover {
+.edit-button:hover {
+    color: #00E000;
+    border: 1px solid #00E000;
+}
+
+.delete-button:hover {
     color: #E00000;
     border: 1px solid #E00000;
 }

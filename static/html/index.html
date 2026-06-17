@@ -24,7 +24,8 @@
                     <ul>
                         <li v-for="item in incomes" :key="item.ID">
                             <span>{{ item.description }} • {{ item.amount_cents / 100 }} CHF</span>
-                            <button @click="deleteBudgetItem(item.ID)">🗑</button>
+                            <button class=edit-button @click="openFormForEdit(item.ID)">✎</button>
+                            <button class=delete-button @click="deleteBudgetItem(item.ID)">🗑</button>
                         </li>
                     </ul>
                 </section>
@@ -33,7 +34,8 @@
                     <ul>
                         <li v-for="item in expenses" :key="item.ID">
                             <span>{{ item.description }} • {{ item.amount_cents / 100 }} CHF</span>
-                            <button @click="deleteBudgetItem(item.ID)">🗑</button>
+                            <button class=edit-button @click="openFormForEdit(item.ID)">✎</button>
+                            <button class=delete-button @click="deleteBudgetItem(item.ID)">🗑</button>
                         </li>
                     </ul>
                 </section>
@@ -42,7 +44,8 @@
                     <ul>
                         <li v-for="item in reservations" :key="item.ID">
                             <span>{{ item.description }} • {{ item.amount_cents / 100 }} CHF</span>
-                            <button @click="deleteBudgetItem(item.ID)">🗑</button>
+                            <button class=edit-button @click="openFormForEdit(item.ID)">✎</button>
+                            <button class=delete-button @click="deleteBudgetItem(item.ID)">🗑</button>
                         </li>
                     </ul>
                 </section>
@@ -51,7 +54,8 @@
                     <ul>
                         <li v-for="item in permanentReservations" :key="item.ID">
                             <span>{{ item.description }} • {{ item.amount_cents / 100 }} CHF</span>
-                            <button @click="deleteBudgetItem(item.ID)">🗑</button>
+                            <button class=edit-button @click="openFormForEdit(item.ID)">✎</button>
+                            <button class=delete-button @click="deleteBudgetItem(item.ID)">🗑</button>
                         </li>
                     </ul>
                 </section>
@@ -59,16 +63,17 @@
 
 
             <div class="sidebar-footer">
-                <button @click="showForm = true">+ Add Budget Item</button>
+                <button @click="openFormForCreate">+ Add Budget Item</button>
             </div>
 
             <!-- modal overlay -->
             <div v-if="showForm" class="modal-overlay" @click.self="showForm = false">
                 <div class="modal">
-                    <h3>Add Item</h3>
-                    <form @submit.prevent="createBudgetItem">
+                    <h3 v-if="form.id == null">Create Item</h3>
+                    <h3 v-else=>Edit Item</h3>
+                    <form @submit.prevent="form.id == null ? createBudgetItem() : editBudgetItem()">
                         <label>Type
-                            <select v-model="form.type">
+                            <select v-model="form.type" :disabled="form.id != null"> <!-- We don't allow changing the type when editing-->
                                 <option>Income</option>
                                 <option>Expense</option>
                                 <option>Reservation</option>

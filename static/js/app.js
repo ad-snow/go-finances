@@ -48,23 +48,44 @@ createApp({
 
     onMounted(fetchAllBudgetItems)
 
-
-    const defaultForm = () => ({
+    const form = ref({
+      id: null,
       type: '',
       description: '',
       amount: 0.00,
       start: '',
       end: '',
     })
-
-    const form = ref(defaultForm())
     const showForm = ref(false)
 
-    watch(showForm, (newVal) => {
-      if (!newVal) {
-        form.value = defaultForm()
+    async function openFormForCreate() {
+      form.value = {
+        id: null, // Set id to null to indicate that we want to create a new item
+        type: '',
+        description: '',
+        amount: 0.00,
+        start: '',
+        end: '',
       }
-    })
+
+      showForm.value = true
+    }
+  
+    async function openFormForEdit(id) {
+      const response = await fetch(`/api/v1/budget-items/${id}`)
+      const item = await response.json()
+
+      form.value = {
+        id: id,
+        type: item.data.type,
+        description: item.data.description,
+        amount: item.data.amount_cents / 100,
+        start: item.data.start ?? '',
+        end: item.data.end ?? '',
+      }
+
+      showForm.value = true
+    }
 
     async function createBudgetItem() {
       const submission = {
@@ -80,6 +101,25 @@ createApp({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(submission)
       })
+
+      showForm.value = false
+      fetchAllBudgetItems()
+    }
+
+    async function editBudgetItem() {
+      const submission = {
+        description: form.value.description,
+        amount_cents: Math.round(form.value.amount * 100),
+        ...(form.value.start && { start: form.value.start }),
+        ...(form.value.end && { end: form.value.end })
+      }
+
+      await fetch(`/api/v1/budget-items/${form.value.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(submission)
+      })
+
       showForm.value = false
       fetchAllBudgetItems()
     }
@@ -91,6 +131,6 @@ createApp({
       fetchAllBudgetItems()
     }
 
-    return { incomes, expenses, reservations, permanentReservations, showForm, form, createBudgetItem, deleteBudgetItem }
+    return { incomes, expenses, reservations, permanentReservations, showForm, form, openFormForCreate, openFormForEdit, createBudgetItem, editBudgetItem, deleteBudgetItem }
   }
 }).mount('#app')
